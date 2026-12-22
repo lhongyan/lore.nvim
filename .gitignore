@@ -1,0 +1,26 @@
+# Editor / OS
+*.swp
+*.swo
+*.swn
+*~
+.DS_Store
+Thumbs.db
+
+# Agent / IDE
+.idea/
+.vscode/
+.claude/
+.kimi-code/
+.superpowers/
+
+# Neovim plugin local artifacts
+.lazy/
+deps/
+.luarocks/
+doc/tags
+doc/tags-*
+
+# Temporary / logs
+*.tmp
+*.log
+*.bak

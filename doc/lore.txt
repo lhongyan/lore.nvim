@@ -1,0 +1,109 @@
+*lore.nvim*  lore.nvim — 在 Neovim 中检索并预览 lore 会话
+*lore.txt*
+
+==============================================================================
+CONTENTS                                                        *lore-contents*
+
+1. 介绍 ........................................................ |lore-intro|
+2. 命令 ........................................................ |lore-commands|
+3. 配置 ........................................................ |lore-config|
+4. Lua API ..................................................... |lore-api|
+5. 依赖的 lore CLI 参数 ......................................... |lore-cli|
+
+==============================================================================
+1. 介绍                                                            *lore-intro*
+
+lore.nvim 在浮动窗口（或当前窗口）中拉起 `lore` 三栏会话检索 TUI。选中某个会话
+（session）后退出浮窗，并在 Neovim 中以只读 Markdown 缓冲区展示完整对话内容。
+
+目录项上的 `Enter` 在 TUI 内仍然是进入目录；普通 `q` / `Esc` 直接关闭浮窗，不弹预览。
+
+==============================================================================
+2. 命令                                                         *lore-commands*
+
+                                                                *:Lore*
+:Lore [query]   打开 lore TUI；可传入初始搜索关键词（支持中文与空格，作为单个参数
+                传给 `--query`，不会被 shell 拆分）。
+:Lore! [args]   打开 lore TUI，参数原样追加到 lore CLI（如 `:Lore! --theme tokyo-night`）。
+
+                                                                *:LoreToggle*
+:LoreToggle [query]
+                打开或关闭 lore 浮窗。支持 `:LoreToggle!` 传原始 CLI 参数。
+
+                                                                *:LoreShow*
+:LoreShow [id或前缀]
+                不走 TUI，直接执行 `lore export <ref> --stdout` 在 Markdown buffer
+                中预览。省略参数时使用最近一次选中的会话（`last_selected()`）。
+
+                                                                *:LoreClose*
+:LoreClose      关闭当前打开的 lore TUI 窗口并终止任务。
+
+预览缓冲区（`lore://<session_id>.md`，filetype 为 `markdown`）内的默认按键：
+  `q`    关闭该预览 buffer
+  `yc`   复制会话 ID（同时写入 `"` 寄存器并尝试写剪贴板 `+`）
+  `yC`   复制会话工作目录 cwd
+  `yr`   调用 `lore resume <id> --print-command` 获取并复制恢复命令（首次后缓存）
+
+==============================================================================
+3. 配置                                                          *lore-config*
+
+>lua
+  require("lore").setup({
+    command = "lore",          -- lore 可执行文件路径，或字符串数组
+    args = {},                 -- 附加给所有 lore 调用的全局参数（如 --config/--theme）
+    floater = {
+      enabled = true,          -- false 时在当前窗口内打开
+      border = "rounded",
+      width = 0.92,
+      height = 0.92,
+      x = 0.5,
+      y = 0.5,
+      title = " lore ",
+      title_pos = "center",
+    },
+    preview = {
+      placement = "current",   -- "current" | "split" | "vsplit"
+    },
+    keymaps = {
+      open = false,            -- 全局打开键位；默认不占用按键
+      close = "<C-q>",         -- TUI 窗口内关闭键（t/n 模式）
+      close_preview = "q",     -- 预览 buffer 关闭键
+      copy_id = "yc",
+      copy_resume = "yr",
+      copy_cwd = "yC",
+    },
+    pick_on_enter = true,      -- 传 --pick-on-enter 给 lore（session 上 Enter 选中退出）
+    open_on_enter = true,      -- 选中退出后自动打开 Markdown 预览
+    on_exit = nil,             -- function(code)
+    on_select = nil,           -- function(session_or_nil, code)
+  })
+<
+
+注意：`keymaps.open` 默认 `false`；在 lazy.nvim 中推荐用 `keys = { ... }` 配置快捷键。
+
+==============================================================================
+4. Lua API                                                          *lore-api*
+
+>lua
+  local lore = require("lore")
+  lore.setup(opts)
+  lore.open(query, opts)   -- query 为初始关键词；opts 可含 extra_args / open_on_enter / placement
+  lore.toggle(query, opts)
+  lore.show(ref, opts)     -- ref 为完整 session id 或唯一前缀
+  lore.close()
+  lore.is_open()
+  lore.last_selected()     -- 返回最近一次选中并退出时回传的会话表或 nil
+<
+
+==============================================================================
+5. 依赖的 lore CLI 参数                                           *lore-cli*
+
+lore.nvim 依赖 `lore` 以下 TUI 参数（仅在打开 TUI 时追加）：
+  `--query <TEXT>`       启动 TUI 即进入该关键词的搜索结果态
+  `--result-file <PATH>` TUI 退出时原子写入选中会话 JSON
+  `--pick-on-enter`      列表中 session 按 Enter 返回选中结果并退出（默认 Enter 为复制命令）
+
+独立子命令 `lore export <id> --stdout` 与 `lore resume <id> --print-command` 用于
+Markdown 预览与复制恢复命令。
+
+vim:tw=78:ts=8:noet:ft=help:norl:
