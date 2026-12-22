@@ -22,7 +22,22 @@
 
 ## 安装（lazy.nvim）
 
-本机开发目录加载（推荐本地改代码即时生效）：
+GitHub 安装（与 flowus.nvim 相同的日常用法）：
+
+```lua
+{
+  "lhongyan/lore.nvim",
+  cmd = { "Lore", "LoreToggle", "LoreShow", "LoreClose" },
+  keys = {
+    { "<leader>fl", "<cmd>Lore<cr>", desc = "lore 会话检索" },
+  },
+  opts = {
+    command = "lore",
+  },
+}
+```
+
+本地开发目录加载（改本地源码即时生效）：
 
 ```lua
 {
